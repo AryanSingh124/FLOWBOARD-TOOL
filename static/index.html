@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlowBoard — Collaborative Project Management</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="dark-mode">
+  <div id="app">
+
+    <!-- ==================== AUTH CONTAINER ==================== -->
+    <div id="auth-container" class="auth-wrapper">
+      <div class="auth-card glass-panel">
+        <div class="auth-header">
+          <div class="logo-mark">
+            <i data-lucide="kanban" class="logo-icon"></i>
+          </div>
+          <h2>Welcome to FlowBoard</h2>
+          <p class="subtitle">Collaborative real-time workspace for agile teams</p>
+        </div>
+
+        <div class="auth-tabs">
+          <button id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+          <button id="tab-register" class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+          <div class="input-group">
+            <label for="login-email">Email Address</label>
+            <div class="input-with-icon">
+              <i data-lucide="mail"></i>
+              <input type="email" id="login-email" required placeholder="alex@flowboard.dev">
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="login-password">Password</label>
+            <div class="input-with-icon">
+              <i data-lucide="lock"></i>
+              <input type="password" id="login-password" required placeholder="••••••••">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">
+            <span>Sign In to Workspace</span>
+            <i data-lucide="arrow-right"></i>
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+          <div class="input-group">
+            <label for="reg-name">Full Name</label>
+            <div class="input-with-icon">
+              <i data-lucide="user"></i>
+              <input type="text" id="reg-name" required placeholder="Jane Doe">
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="reg-email">Email Address</label>
+            <div class="input-with-icon">
+              <i data-lucide="mail"></i>
+              <input type="email" id="reg-email" required placeholder="jane@flowboard.dev">
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="reg-password">Password</label>
+            <div class="input-with-icon">
+              <i data-lucide="lock"></i>
+              <input type="password" id="reg-password" required placeholder="••••••••">
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="reg-role">Role / Position</label>
+            <div class="input-with-icon">
+              <i data-lucide="briefcase"></i>
+              <input type="text" id="reg-role" placeholder="Product Manager, Developer, etc.">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">
+            <span>Create Account</span>
+            <i data-lucide="user-plus"></i>
+          </button>
+        </form>
+
+        <!-- QUICK DEMO LOGINS -->
+        <div class="demo-section">
+          <div class="demo-divider">
+            <span>OR ONE-CLICK DEMO LOGIN</span>
+          </div>
+          <div class="demo-buttons-grid">
+            <button type="button" class="demo-btn" onclick="quickLogin('alex@flowboard.dev')">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" alt="Alex">
+              <div class="demo-info">
+                <span class="demo-name">Alex River</span>
+                <span class="demo-role">Project Lead</span>
+              </div>
+            </button>
+            <button type="button" class="demo-btn" onclick="quickLogin('sarah@flowboard.dev')">
+              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80" alt="Sarah">
+              <div class="demo-info">
+                <span class="demo-name">Sarah Chen</span>
+                <span class="demo-role">Senior Dev</span>
+              </div>
+            </button>
+            <button type="button" class="demo-btn" onclick="quickLogin('michael@flowboard.dev')">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80" alt="Michael">
+              <div class="demo-info">
+                <span class="demo-name">Michael Vance</span>
+                <span class="demo-role">UI/UX Designer</span>
+              </div>
+            </button>
+            <button type="button" class="demo-btn" onclick="quickLogin('elena@flowboard.dev')">
+              <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80" alt="Elena">
+              <div class="demo-info">
+                <span class="demo-name">Elena Rostova</span>
+                <span class="demo-role">QA Lead</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ==================== MAIN DASHBOARD LAYOUT ==================== -->
+    <div id="main-container" class="main-wrapper hidden">
+
+      <!-- TOP NAVBAR -->
+      <header class="navbar glass-header">
+        <div class="navbar-left">
+          <div class="brand">
+            <i data-lucide="kanban" class="brand-icon"></i>
+            <span class="brand-name">FlowBoard</span>
+          </div>
+
+          <!-- Project Selector Dropdown -->
+          <div class="project-selector-dropdown">
+            <button id="project-dropdown-btn" class="dropdown-trigger-btn" onclick="toggleProjectDropdown()">
+              <i data-lucide="folder-git2"></i>
+              <span id="current-project-title">Select Project</span>
+              <i data-lucide="chevron-down" class="caret-icon"></i>
+            </button>
+            <div id="project-dropdown-menu" class="dropdown-menu hidden">
+              <div class="dropdown-header">
+                <span>WORKSPACES</span>
+                <button class="btn-text" onclick="openNewProjectModal()">+ New Project</button>
+              </div>
+              <div id="project-list-items" class="dropdown-list">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+
+          <!-- View Mode Tabs -->
+          <nav class="view-tabs">
+            <button id="tab-board-view" class="view-tab active" onclick="switchView('board')">
+              <i data-lucide="layout-dashboard"></i>
+              <span>Board</span>
+            </button>
+            <button id="tab-list-view" class="view-tab" onclick="switchView('list')">
+              <i data-lucide="list-todo"></i>
+              <span>List</span>
+            </button>
+            <button id="tab-analytics-view" class="view-tab" onclick="switchView('analytics')">
+              <i data-lucide="bar-chart-3"></i>
+              <span>Analytics</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="navbar-right">
+          <!-- Live Search Bar -->
+          <div class="search-box">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="search-input" placeholder="Search tasks..." oninput="handleSearch(this.value)">
+          </div>
+
+          <!-- Active Presence Bar -->
+          <div class="presence-bar" title="Active users viewing this project in real-time">
+            <span class="presence-dot"></span>
+            <span class="presence-label">Live</span>
+            <div id="presence-avatars" class="avatar-stack">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Notifications Bell -->
+          <div class="notification-wrapper">
+            <button id="notification-btn" class="icon-btn" onclick="toggleNotifications()">
+              <i data-lucide="bell"></i>
+              <span id="notif-badge" class="badge hidden">0</span>
+            </button>
+            <div id="notification-popover" class="popover hidden">
+              <div class="popover-header">
+                <h3>Notifications</h3>
+                <button class="btn-text" onclick="markAllNotificationsRead()">Mark all as read</button>
+              </div>
+              <div id="notification-list" class="popover-body">
+                <!-- Notifications list -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Current User Profile / Logout -->
+          <div class="user-menu">
+            <img id="current-user-avatar" src="" alt="Avatar" class="avatar-img">
+            <span id="current-user-name" class="user-name">User</span>
+            <button class="icon-btn" onclick="handleLogout()" title="Logout">
+              <i data-lucide="log-out"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- PROJECT SUB-HEADER -->
+      <div class="subheader">
+        <div class="subheader-info">
+          <h1 id="header-project-title">Nexus Mobile App 2.0</h1>
+          <p id="header-project-desc" class="project-desc">Complete redesign and native overhaul of iOS & Android clients</p>
+        </div>
+        <div class="subheader-actions">
+          <div class="filter-controls">
+            <select id="filter-priority" class="select-input" onchange="applyFilters()">
+              <option value="all">All Priorities</option>
+              <option value="urgent">Urgent</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+
+            <select id="filter-assignee" class="select-input" onchange="applyFilters()">
+              <option value="all">All Assignees</option>
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <button class="btn btn-secondary" onclick="openAddColumnModal()">
+            <i data-lucide="plus"></i>
+            <span>Add Column</span>
+          </button>
+          <button class="btn btn-primary" onclick="openNewTaskModal()">
+            <i data-lucide="plus"></i>
+            <span>New Task</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MAIN CONTENT VIEWS -->
+      <main class="content-area">
+
+        <!-- KANBAN BOARD VIEW -->
+        <div id="view-board" class="workspace-view">
+          <div id="kanban-columns-container" class="kanban-grid">
+            <!-- Dynamically populated Kanban columns & cards -->
+          </div>
+        </div>
+
+        <!-- LIST VIEW -->
+        <div id="view-list" class="workspace-view hidden">
+          <div class="list-container glass-panel">
+            <table class="task-table">
+              <thead>
+                <tr>
+                  <th>Task Title</th>
+                  <th>Column / Status</th>
+                  <th>Priority</th>
+                  <th>Assignees</th>
+                  <th>Due Date</th>
+                  <th>Subtasks</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="list-table-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ANALYTICS VIEW -->
+        <div id="view-analytics" class="workspace-view hidden">
+          <div class="analytics-grid">
+            <!-- Summary Stats -->
+            <div class="stat-card glass-panel">
+              <div class="stat-icon icon-indigo"><i data-lucide="check-square"></i></div>
+              <div class="stat-content">
+                <span class="stat-value" id="stat-total-tasks">0</span>
+                <span class="stat-label">Total Tasks</span>
+              </div>
+            </div>
+
+            <div class="stat-card glass-panel">
+              <div class="stat-icon icon-emerald"><i data-lucide="check-circle-2"></i></div>
+              <div class="stat-content">
+                <span class="stat-value" id="stat-completed-tasks">0</span>
+                <span class="stat-label">Completed Tasks</span>
+              </div>
+            </div>
+
+            <div class="stat-card glass-panel">
+              <div class="stat-icon icon-cyan"><i data-lucide="trending-up"></i></div>
+              <div class="stat-content">
+                <span class="stat-value" id="stat-completion-rate">0%</span>
+                <span class="stat-label">Completion Rate</span>
+              </div>
+            </div>
+
+            <!-- Detailed Breakdowns -->
+            <div class="chart-card glass-panel col-span-2">
+              <h3>Column Status Distribution</h3>
+              <div id="column-progress-bars" class="progress-stack">
+                <!-- Progress bars -->
+              </div>
+            </div>
+
+            <div class="chart-card glass-panel">
+              <h3>Tasks by Priority</h3>
+              <div id="priority-breakdown-list" class="priority-stack">
+                <!-- Priority breakdown -->
+              </div>
+            </div>
+
+            <div class="chart-card glass-panel col-span-3">
+              <h3>Project Activity Audit Log</h3>
+              <div id="analytics-activity-feed" class="activity-feed">
+                <!-- Audit trail list -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </main>
+
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- NEW PROJECT MODAL -->
+    <div id="modal-project" class="modal-overlay hidden" onclick="closeModalOnOverlay(event, 'modal-project')">
+      <div class="modal-card glass-panel">
+        <div class="modal-header">
+          <h3>Create New Project</h3>
+          <button class="icon-btn" onclick="closeModal('modal-project')"><i data-lucide="x"></i></button>
+        </div>
+        <form onsubmit="handleCreateProject(event)">
+          <div class="input-group">
+            <label for="proj-name">Project Title</label>
+            <input type="text" id="proj-name" required placeholder="e.g. Q4 Marketing Campaign">
+          </div>
+          <div class="input-group">
+            <label for="proj-desc">Description</label>
+            <textarea id="proj-desc" rows="3" placeholder="Overview of project goals and scope..."></textarea>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modal-project')">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create Workspace</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ADD COLUMN MODAL -->
+    <div id="modal-column" class="modal-overlay hidden" onclick="closeModalOnOverlay(event, 'modal-column')">
+      <div class="modal-card glass-panel">
+        <div class="modal-header">
+          <h3>Add New Column</h3>
+          <button class="icon-btn" onclick="closeModal('modal-column')"><i data-lucide="x"></i></button>
+        </div>
+        <form onsubmit="handleCreateColumn(event)">
+          <div class="input-group">
+            <label for="col-title">Column Title</label>
+            <input type="text" id="col-title" required placeholder="e.g. In QA Review">
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modal-column')">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add Column</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- NEW TASK MODAL -->
+    <div id="modal-new-task" class="modal-overlay hidden" onclick="closeModalOnOverlay(event, 'modal-new-task')">
+      <div class="modal-card glass-panel">
+        <div class="modal-header">
+          <h3>Create New Task Card</h3>
+          <button class="icon-btn" onclick="closeModal('modal-new-task')"><i data-lucide="x"></i></button>
+        </div>
+        <form onsubmit="handleCreateTask(event)">
+          <div class="input-group">
+            <label for="task-title">Task Title</label>
+            <input type="text" id="task-title" required placeholder="e.g. Implement WebSockets listener">
+          </div>
+          <div class="grid-2">
+            <div class="input-group">
+              <label for="task-column-select">Target Column</label>
+              <select id="task-column-select" class="select-input" required>
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            <div class="input-group">
+              <label for="task-priority-select">Priority Level</label>
+              <select id="task-priority-select" class="select-input" required>
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="input-group">
+              <label for="task-due-date">Due Date</label>
+              <input type="date" id="task-due-date" class="select-input">
+            </div>
+            <div class="input-group">
+              <label>Assignees</label>
+              <div id="new-task-assignees-picker" class="assignees-picker-grid">
+                <!-- Checkboxes populated -->
+              </div>
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="task-description">Description</label>
+            <textarea id="task-description" rows="3" placeholder="Provide background details and specs..."></textarea>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modal-new-task')">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- DETAILED TASK MODAL -->
+    <div id="modal-task-detail" class="modal-overlay hidden" onclick="closeModalOnOverlay(event, 'modal-task-detail')">
+      <div class="modal-card modal-large glass-panel">
+        <div class="modal-header">
+          <div class="task-detail-title-group">
+            <span id="detail-column-badge" class="column-badge">In Progress</span>
+            <input type="text" id="detail-task-title" class="editable-title-input" onblur="saveTaskTitle()">
+          </div>
+          <div class="modal-header-actions">
+            <button class="icon-btn danger" onclick="deleteCurrentTask()" title="Delete Task"><i data-lucide="trash-2"></i></button>
+            <button class="icon-btn" onclick="closeModal('modal-task-detail')"><i data-lucide="x"></i></button>
+          </div>
+        </div>
+
+        <div class="modal-body-split">
+          <!-- LEFT CONTENT COLUMN -->
+          <div class="modal-main-column">
+
+            <!-- Description Box -->
+            <div class="detail-section">
+              <div class="section-header">
+                <i data-lucide="align-left"></i>
+                <h4>Description</h4>
+              </div>
+              <textarea id="detail-task-desc" rows="3" placeholder="Add a more detailed description..." onblur="saveTaskDescription()"></textarea>
+            </div>
+
+            <!-- Subtasks / Checklist -->
+            <div class="detail-section">
+              <div class="section-header">
+                <i data-lucide="check-square"></i>
+                <h4>Subtasks & Checklist</h4>
+                <span id="subtask-progress-text" class="progress-count">0/0</span>
+              </div>
+              <div class="progress-bar-container">
+                <div id="subtask-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+              </div>
+
+              <div id="subtasks-list" class="subtasks-checklist">
+                <!-- Dynamically populated checklist -->
+              </div>
+
+              <form onsubmit="handleAddSubtask(event)" class="add-subtask-form">
+                <input type="text" id="new-subtask-input" placeholder="Add an item..." required>
+                <button type="submit" class="btn btn-secondary btn-sm">+ Add</button>
+              </form>
+            </div>
+
+            <!-- Comments & Communication -->
+            <div class="detail-section">
+              <div class="section-header">
+                <i data-lucide="message-square"></i>
+                <h4>Activity & Comments</h4>
+              </div>
+
+              <form onsubmit="handlePostComment(event)" class="comment-input-box">
+                <img id="comment-user-avatar" src="" alt="Avatar" class="avatar-img">
+                <div class="comment-field-wrapper">
+                  <textarea id="new-comment-input" rows="2" placeholder="Write a comment or update..." required></textarea>
+                  <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+                </div>
+              </form>
+
+              <div id="comments-thread" class="comments-thread-list">
+                <!-- Dynamically populated comments -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT SIDEBAR METADATA -->
+          <div class="modal-sidebar-column">
+
+            <div class="meta-box">
+              <label>Status Column</label>
+              <select id="detail-column-select" class="select-input" onchange="saveTaskColumn()">
+                <!-- Options populated dynamically -->
+              </select>
+            </div>
+
+            <div class="meta-box">
+              <label>Priority Level</label>
+              <select id="detail-priority-select" class="select-input" onchange="saveTaskPriority()">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
+              </select>
+            </div>
+
+            <div class="meta-box">
+              <label>Due Date</label>
+              <input type="date" id="detail-due-date" class="select-input" onchange="saveTaskDueDate()">
+            </div>
+
+            <div class="meta-box">
+              <label>Assignees</label>
+              <div id="detail-assignees-list" class="assignees-selector-list">
+                <!-- Checkboxes populated -->
+              </div>
+            </div>
+
+            <div class="meta-box">
+              <label>Created By</label>
+              <div class="creator-badge">
+                <img id="detail-creator-avatar" src="" class="avatar-sm">
+                <span id="detail-creator-name">User</span>
+              </div>
+            </div>
+
+            <div class="meta-box">
+              <label>Activity History</label>
+              <div id="detail-activity-log" class="activity-timeline">
+                <!-- Activity events -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- REAL-TIME TOAST NOTIFICATIONS CONTAINER -->
+    <div id="toast-container" class="toast-stack"></div>
+
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
